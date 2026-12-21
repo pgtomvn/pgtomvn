@@ -1,0 +1,40 @@
+# 🐍 Draws the contribution snake (light + dark, meadow palette) and pushes it to the `output` branch.
+# README reads: https://raw.githubusercontent.com/<user>/<user>/output/github-snake(-dark).svg
+name: Generate Snake
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # every day 00:00 UTC (07:00 Vietnam)
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+    paths: [.github/workflows/snake.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snake
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate snake SVGs
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?palette=github-light&color_snake=#d9482b&color_dots=#efe6cc,#c5e8a0,#8fd16a,#4fa83f,#2f7a32
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#f6d365&color_dots=#1b2a22,#2a5a3a,#3f8a4a,#72c048,#b9ea6a
+
+      - name: Push to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "🐍 Update contribution snake"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

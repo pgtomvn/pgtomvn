@@ -1,0 +1,63 @@
+{
+  "username": "pgtomvn",
+  "display_name": "PGTOMVN",
+  "class": "CURIOUS RESEARCHER",
+  "level": 20,
+  "location": "CS @ HCMUS, VIETNAM",
+  "status": "ALWAYS LEARNING",
+  "bars": [
+    { "key": "HP", "name": "COFFEE", "value": 85, "max": 100, "color": "accent" },
+    { "key": "MP", "name": "MOTIVATION", "value": 90, "max": 100, "color": "blue" },
+    { "key": "EXP", "name": "CONTRIBUTIONS / YEAR", "value": 120, "max": "auto", "color": "orange" }
+  ],
+  "stats": [
+    { "key": "STR", "value": 15, "desc": "ALGORITHMS & LOGIC", "color": "accent" },
+    { "key": "INT", "value": 17, "desc": "RESEARCH, AI & DATA", "color": "blue" },
+    { "key": "DEX", "value": 14, "desc": "CODING & DEBUG SPEED", "color": "green" },
+    { "key": "CHA", "value": 15, "desc": "TEAMWORK & SHARING", "color": "pink" }
+  ],
+  "banner_dialog": [
+    "* OH! A WILD TRAVELER APPEARED!",
+    "* I'M PGTOMVN, A CS STUDENT AT HCMUS",
+    "  WHO ALWAYS ASKS 'WHY?' & 'WHAT IF?'"
+  ],
+  "bio_dialog": [
+    "* EVERY STUMBLE IS JUST A FAILED TEST",
+    "  CASE ON THE WAY TO A PERFECT BUILD.",
+    "* KEEP MOVING FORWARD, KEEP LEARNING!",
+    "  ~ A CURIOUS CS STUDENT AT HCMUS"
+  ],
+  "palette": {
+    "ink": "#3a2414",
+    "ink_dim": "#6d5338",
+    "parchment": "#f6e7c1",
+    "parchment_hi": "#fff7dc",
+    "well": "#e7d2a2",
+    "empty": "#dcc594",
+    "title": "#c2401f",
+    "accent": "#d9482b",
+    "accent_hi": "#f47a55",
+    "accent_lo": "#9c2c18",
+    "gold": "#f6d365",
+    "orange": "#d97b1c",
+    "green": "#3f9a52",
+    "forest": "#1f4f3a",
+    "blue": "#2f6fbd",
+    "pink": "#d0559a",
+    "cream": "#fff5e0",
+    "wood": "#b07a48",
+    "wood_dark": "#8a5a34",
+    "wood_light": "#c99566",
+    "sky": ["#2f6fbd", "#3a7cc8", "#4587d0", "#5596d9", "#68a7e2", "#7fbdea", "#9ccfef", "#b6e0f5"],
+    "cloud": ["#ffffff", "#dcecf8", "#aecbe8"],
+    "mount_back": ["#a9dcc6", "#86c4b2"],
+    "mount_front": ["#58b274", "#2f8460"],
+    "hill_far": ["#a6e060", "#72c048", "#4c9a3c"],
+    "hill_near": ["#b9ea6a", "#7fcb4e", "#559f3d"],
+    "pine": ["#3d9058", "#1f5e44", "#5a3a26"],
+    "path": ["#e0b05a", "#c28a3c"],
+    "sun": ["#fffbe8", "#fff2c9", "#ffe9b0"],
+    "dusk": "#ff7a3c",
+    "night": "#0b1a3a"
+  }
+}

@@ -1,0 +1,55 @@
+# 👾 Boss Raid mini-game: an issue titled  boss|attack|<move>  is one attack.
+# The bot resolves the turn, rewrites the README section, replies and closes the issue.
+name: Boss Battle
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# One turn at a time so HP never goes out of sync.
+concurrency:
+  group: boss-battle
+  cancel-in-progress: false
+
+jobs:
+  battle:
+    if: startsWith(github.event.issue.title, 'boss|')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Untrusted input (issue title / login) is passed through env vars only, never inlined into shell.
+      - name: Resolve the turn
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: python tools/boss_battle.py
+
+      - name: Commit the new battle state
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md game/boss.json
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "👾 Boss raid: turn #${ISSUE_NUMBER}"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      - name: Reply and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file battle_result.md
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY"
