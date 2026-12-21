@@ -1,5 +1,6 @@
-# ⭐ Refreshes the EXP bar (contributions in the last 12 months) and rebuilds the pixel SVGs daily.
-name: Update EXP
+# ⭐ Daily refresh: pulls GitHub stats (contribution calendar, stars, languages...), then redraws
+# the EXP bar, the pixel World Map, Battle Stats and every other SVG from profile.json.
+name: Update stats
 
 on:
   schedule:
@@ -13,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-exp
+  group: update-stats
   cancel-in-progress: true
 
 jobs:
@@ -27,16 +28,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch EXP and rebuild assets
+      - name: Fetch stats and rebuild assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/build_assets.py --fetch-exp
+        run: python tools/build_assets.py --fetch
 
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile.json assets
+          git add profile.json data assets
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
-          git commit -m "⭐ Update EXP and pixel assets"
+          git commit -m "⭐ Update stats and pixel assets"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

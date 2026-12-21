@@ -4,7 +4,6 @@
   "class": "CURIOUS RESEARCHER",
   "level": 20,
   "location": "CS @ HCMUS, VIETNAM",
-  "status": "ALWAYS LEARNING",
   "bars": [
     {
       "key": "HP",
@@ -60,10 +59,10 @@
     "  WHO ALWAYS ASKS 'WHY?' & 'WHAT IF?'"
   ],
   "bio_dialog": [
-    "* EVERY STUMBLE IS JUST A FAILED TEST",
-    "  CASE ON THE WAY TO A PERFECT BUILD.",
+    "* EVERY STUMBLE IS JUST A FAILED TEST CASE ON",
+    "  THE WAY TO A PERFECT BUILD.",
     "* KEEP MOVING FORWARD, KEEP LEARNING!",
-    "  ~ A CURIOUS CS STUDENT AT HCMUS"
+    "  ~ CURIOUS ABOUT AI, CV, NLP & HCI"
   ],
   "palette": {
     "ink": "#3a2414",
@@ -135,5 +134,91 @@
     ],
     "dusk": "#ff7a3c",
     "night": "#0b1a3a"
-  }
+  },
+  "interests": {
+    "title": "★ RESEARCH SKILL TREE ★",
+    "subtitle": "PASSIONATE ABOUT & CURRENTLY EXPLORING",
+    "root": {
+      "name": "ARTIFICIAL INTELLIGENCE",
+      "tagline": "LEARNING FROM DATA",
+      "icon": "brain"
+    },
+    "children": [
+      {
+        "name": "COMPUTER VISION",
+        "tagline": "TEACHING MACHINES TO SEE",
+        "icon": "eye"
+      },
+      {
+        "name": "NLP",
+        "tagline": "MAKING SENSE OF WORDS",
+        "icon": "bubble"
+      },
+      {
+        "name": "HCI",
+        "tagline": "DESIGNING FOR HUMANS",
+        "icon": "hand"
+      }
+    ]
+  },
+  "quests": [
+    {
+      "slug": "aic2026",
+      "tag": "MAIN QUEST",
+      "title": "AIC 2026 - EVIBIND BROWSER",
+      "icon": "film",
+      "desc": [
+        "MULTIMODAL AI VIDEO RETRIEVAL FOR THE",
+        "HO CHI MINH CITY AI CHALLENGE 2026."
+      ],
+      "loot": [
+        "PYTHON",
+        "FASTAPI",
+        "CLIP",
+        "VLM",
+        "OCR/ASR"
+      ],
+      "difficulty": 5,
+      "status": "COMPLETED",
+      "url": "https://github.com/pgtomvn/AIC2026"
+    },
+    {
+      "slug": "studious",
+      "tag": "MAIN QUEST",
+      "title": "STUDIOUS - STUDY TRACKER",
+      "icon": "book",
+      "desc": [
+        "OFFLINE-FIRST PIXEL APP TRACKING CREDITS,",
+        "GPA & GRADUATION GOALS FOR HCMUS STUDENTS."
+      ],
+      "loot": [
+        "REACT",
+        "TYPESCRIPT",
+        "VITE",
+        "VITEST"
+      ],
+      "difficulty": 4,
+      "status": "COMPLETED",
+      "url": "https://github.com/pgtomvn/StudioUS"
+    },
+    {
+      "slug": "datamate",
+      "tag": "SIDE QUEST · RESEARCH",
+      "title": "DATAMATE - ???",
+      "icon": "chest",
+      "mystery": true,
+      "desc": [
+        "A MYSTERIOUS RESEARCH QUEST IS BREWING",
+        "IN THE LAB... DETAILS UNLOCK SOON."
+      ],
+      "loot": [
+        "???",
+        "???",
+        "???"
+      ],
+      "difficulty": null,
+      "status": "IN PROGRESS",
+      "url": null
+    }
+  ]
 }

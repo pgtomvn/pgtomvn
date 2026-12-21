@@ -894,7 +894,6 @@ def build_stats(p, P):
         d.css.append(bcss)
         d.add(text(f"{v:>2}", 432, y, 3, P["ink"], "end"))
         d.add(text(st["desc"], 98, y + 26, 2, P["ink_dim"]))
-    d.add(text(f'STATUS: {p["status"]}', 28, 280, 2, P["green"]))
     d.add(sparkle(400, 272, 2, P["gold"]))
     d.label = "Attributes: " + ", ".join(f'{s["key"]} {s["value"]} of 20 ({s["desc"].lower()})' for s in p["stats"])
     return d.svg()
@@ -908,9 +907,8 @@ def build_dialog(p, P):
     d.add(f'<path d="{notched(200, 0, tw(name, 2) + 28, 30)}" fill="{P["ink"]}"/>'
           f'<path d="{notched(204, 4, tw(name, 2) + 20, 22)}" fill="{P["accent"]}"/>'
           + text(name, 214, 8, 2, P["cream"]))
-    d.add(portrait_box(d, P, 28, 40))
     cycle = 18
-    body, tcss, t_end = typing(p["bio_dialog"], 206, 50, 3, 38, P["parchment"], P["ink"], cycle, "dt", start=0.5, cps=18)
+    body, tcss, t_end = typing(p["bio_dialog"], 40, 54, 3, 38, P["parchment"], P["ink"], cycle, "dt", start=0.5, cps=18)
     d.add(body)
     d.css.append(tcss)
     arrow, acss = next_arrow(916, 196, 2, P["accent"], cycle, t_end, "dt")
@@ -979,19 +977,8 @@ def build_save(P):
     return d.svg()
 
 
-def build_boss(P):
-    W, H = 280, 180
-    d = Doc(W, H, "Pixel bug boss")
-    d.add(frame(0, 0, W, H, P, line=P["accent_lo"]))
-    cm = {"K": P["ink"], "G": P["accent"], "R": P["gold"], "W": "#ffffff", "B": "#5a1a2a", "b": "#f7a1c0"}
-    d.add(rect(95, 122, 90, 4, P["ink"], ' opacity=".3"'))
-    d.add(f'<g class="bob" style="animation-duration:.8s">{sprite(BUG, 85, 32, 5, cm)}</g>')
-    d.add(f'<g class="blink" style="animation-duration:.8s">{text("!! WILD BOSS !!", 140, 146, 2, P["accent"], "middle")}</g>')
-    return d.svg()
-
-
 def build_avatar(P):
-    """Plain square avatar (PNG-free) you can also upload as your GitHub profile picture."""
+    """Plain square avatar you can also upload as your GitHub profile picture."""
     W = H = 256
     d = Doc(W, H, "Pixel art cat avatar")
     d.add(mini_meadow(0, 0, W, H, P))
@@ -1000,23 +987,329 @@ def build_avatar(P):
     return d.svg(clip=False)
 
 
-HEADERS = [
-    ("status", "CHARACTER STATUS", "♥", "accent"),
-    ("inventory", "INVENTORY & SKILL TREE", "◆", "blue"),
-    ("quests", "QUEST LOG", "★", "gold"),
-    ("worldmap", "WORLD MAP & BATTLE STATS", "►", "green"),
-    ("boss", "BOSS RAID: CLICK TO ATTACK", "!", "accent"),
-    ("save", "SAVE POINT & PORTALS", "◆", "gold"),
-]
+# ------------------------------------------------------------------ icon sprites
+ICON_FILM = (  # video retrieval: film frame + magnifying glass
+    "KKKKKKKKKKKK....",
+    "KwKwKwKwKwKK....",
+    "KSSSSSSSSSSK....",
+    "KSSSSSSyySSK....",
+    "KSSSSSSyySSK....",
+    "KSSSGSSSSSSK....",
+    "KSSGGGSSKKKKK...",
+    "KSGGGGGKLLLLLK..",
+    "KGGGGGKLLlLLLLK.",
+    "KwKwKwKLlLLLLLK.",
+    "KKKKKKKLLLLLLLK.",
+    "......KLLLLLLLK.",
+    ".......KLLLLLK..",
+    "......KKKKKKK...",
+    ".....KHK........",
+    "....KHK.........",
+)
+ICON_BOOK = (
+    "................",
+    ".KKKKK....KKKKK.",
+    "KQQQQQKKKKQQQQQK",
+    "KQqqqQQKKQQqqqQK",
+    "KQQQQQQKKQQQQQQK",
+    "KQqqqqQKKQqqqqQK",
+    "KQQQQQQKKQQQQQQK",
+    "KQqqqQQKKQQqqqQK",
+    "KQQQQQQKKQQQQQQK",
+    "KQqqqqQKKQqqqqQK",
+    "KQQQQQQKKQQQQQQK",
+    "KKKKKQQKKQQKKKKK",
+    ".RRRRKKKKKKRRRR.",
+    "..RRRRRRRRRRRR..",
+    "................",
+    "................",
+)
+ICON_CHEST = (
+    "................",
+    "..KKKKKKKKKKKK..",
+    ".KPPPPPPPPPPPPK.",
+    "KPpPPPPPPPPPPpPK",
+    "KPPPPPPPPPPPPPPK",
+    "KKKKKKKGGKKKKKKK",
+    "KPPPPPKGGKPPPPPK",
+    "KPpPPKGKKGKPPpPK",
+    "KPPPPKGKKGKPPPPK",
+    "KPpPPKGGGGKPPpPK",
+    "KPPPPPKKKKPPPPPK",
+    "KPpPPPPPPPPPPpPK",
+    "KPPPPPPPPPPPPPPK",
+    "KKKKKKKKKKKKKKKK",
+    "................",
+    "................",
+)
+ICON_BRAIN = (
+    "....KKKK.KKKK...",
+    "..KKPPPPKPPPPKK.",
+    ".KPPpPPPKPPpPPPK",
+    "KPPPPPpPKPPPPpPK",
+    "KPpPPPPPKPPpPPPK",
+    "KPPPPpPPKPPPPPpK",
+    "KPpPPPPPKPpPPPPK",
+    ".KPPPpPPKPPPpPK.",
+    "..KKPPPPKPPPPKK.",
+    "....KKKKKKKKK...",
+    "......KCCK......",
+    "......KCCK......",
+    ".......KK.......",
+)
+ICON_EYE = (
+    ".....KKKKKK.....",
+    "...KKWWWWWWKK...",
+    "..KWWWWBBWWWWK..",
+    ".KWWWBBBBBBWWWK.",
+    "KWWWBBDDDDBBWWWK",
+    "KWWWBBDlDDBBWWWK",
+    ".KWWWBBBBBBWWWK.",
+    "..KWWWWBBWWWWK..",
+    "...KKWWWWWWKK...",
+    ".....KKKKKK.....",
+)
+ICON_BUBBLE = (
+    ".KKKKKKKKKKKKKK.",
+    "KWWWWWWWWWWWWWWK",
+    "KWqqqWqqqqqWqqWK",
+    "KWWWWWWWWWWWWWWK",
+    "KWqqqqqWqqqWqqWK",
+    "KWWWWWWWWWWWWWWK",
+    "KWqqqWqqqqqqWWWK",
+    "KWWWWWWWWWWWWWWK",
+    ".KKKKWWKKKKKKKK.",
+    "....KWK.........",
+    "....KK..........",
+)
+ICON_HAND = (
+    "....KK........",
+    "...KWWK.......",
+    "...KWWK.......",
+    "...KWWK.......",
+    "...KWWKKKKK...",
+    "...KWWKWWKWWK.",
+    ".KKKWWWWWWWWWK",
+    "KWWKWWWWWWWWWK",
+    "KWWWWWWWWWWWWK",
+    ".KWWWWWWWWWWWK",
+    ".KWWWWWWWWWWK.",
+    "..KWWWWWWWWWK.",
+    "...KWWWWWWWK..",
+    "...KKKKKKKKK..",
+)
+FLAME = (
+    "...RR...", "..RRR...", "..ROR.R.", ".ROORRR.", ".ROYYOR.",
+    "RROYYORR", "ROYYYYOR", "ROYWWYOR", ".RYWWYR.", "..RRRR..",
+)
+CAT_HEAD_MINI = (  # caterpillar head / body (8x8, drawn at 2x)
+    ".K....K.", "..KKKK..", ".KRRRRK.", "KRWRRWRK", "KRKRRKRK", "KRRRRRRK", ".KRRRRK.", "..KKKK..",
+)
+CAT_SEG = ("........", "..KKKK..", ".KOOOOK.", "KOOYOOOK", "KOOOOOOK", "KOOOOYOK", ".KOOOOK.", "..KKKK..")
+TILE_DECOR = {
+    1: (".......", ".......", "...g...", ".g.g.g.", "..ggg..", "...g...", "......."),
+    2: (".......", "...p...", "..pyp..", "...p...", "...g...", "..gg...", "......."),
+    3: (".p.....", "pyp..w.", ".p..wyw", ".g...w.", ".g...g.", "gg..gg.", "......."),
+    4: ("...G...", "..GGG..", ".GGGGG.", "..GGG..", ".GGGGG.", "...T...", "...T..."),
+}
+TILE_BG = {0: "#e7d2a2", 1: "#c5e8a0", 2: "#8fd16a", 3: "#4fa83f", 4: "#2f7a32"}
+TILE_C = {1: {"g": "#3f9a52"}, 2: {"p": "#f7a1c0", "y": "#f6d365", "g": "#2f7a32"},
+          3: {"p": "#f7a1c0", "y": "#f6d365", "w": "#ffffff", "g": "#1f5e44"},
+          4: {"G": "#b9ea6a", "T": "#5a3a26"}}
+LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 
 
-# --------------------------------------------------------------------- github EXP
-def fetch_contributions(login: str, token: str) -> int:
-    query = ("query($l:String!){user(login:$l){contributionsCollection{"
-             "contributionCalendar{totalContributions}}}}")
+def plate(x, y, label, fill, P, sc=2, ink_text=None):
+    w = tw(label, sc) + 24
+    h = 7 * sc + 12
+    return (f'<path d="{notched(x, y, w, h)}" fill="{P["ink"]}"/>'
+            f'<path d="{notched(x + 3, y + 3, w - 6, h - 6, 3)}" fill="{fill}"/>'
+            + rect(x + 6, y + 3, w - 12, 2, "#ffffff", ' opacity=".35"')
+            + text(label, x + 12, y + 6, sc, ink_text or P["cream"])), w
+
+
+def pin(x, y, P, color):
+    return (f'<path d="{notched(x, y, 20, 20)}" fill="{P["ink"]}"/>'
+            f'<path d="{notched(x + 3, y + 3, 14, 14, 3)}" fill="{color}"/>' + rect(x + 6, y + 6, 4, 4, "#ffffff", ' opacity=".7"'))
+
+
+# ------------------------------------------------------------------- quest board
+def build_quest(q, P):
+    W, H = 960, 184
+    status = q["status"].upper()
+    d = Doc(W, H, f'{q["tag"]}: {q["title"]} - {status}. ' + " ".join(q["desc"]))
+    mystery = q.get("mystery", False)
+    d.add(frame(0, 12, W, H - 12, P))
+    d.add(pin(40, 2, P, P["accent"]), pin(W - 60, 2, P, P["accent"]))
+
+    # icon tile
+    d.add(f'<path d="{notched(24, 40, 120, 120)}" fill="{P["ink"]}"/>')
+    if mystery:
+        d.add(rect(28, 44, 112, 112, "#1d1640"))
+        rnd = random.Random(q["title"])
+        for _ in range(14):
+            d.add(rect(rnd.randrange(32, 132, 4), rnd.randrange(48, 150, 4), 4, 4, "#fff3c4",
+                       f' class="tw" style="animation-delay:{rnd.uniform(0, 3):.1f}s"'))
+        d.defs.append('<radialGradient id="mg"><stop offset="0" stop-color="#b48cff" stop-opacity=".7"/>'
+                      '<stop offset="1" stop-color="#b48cff" stop-opacity="0"/></radialGradient>')
+        d.add('<circle class="pulse" cx="84" cy="104" r="54" fill="url(#mg)"/>')
+    else:
+        d.add(mini_meadow(28, 44, 112, 112, P))
+    icon = {"film": ICON_FILM, "book": ICON_BOOK, "chest": ICON_CHEST}[q["icon"]]
+    cm = {"K": P["ink"], "w": P["parchment_hi"], "S": "#7fbdea", "y": P["gold"], "G": P["mount_front"][0],
+          "L": "#cfe8ff", "l": "#ffffff", "H": P["wood"], "Q": P["parchment_hi"], "q": "#b89a6a", "R": P["accent"],
+          "P": "#6b4fa0", "p": "#9b7fd0"}
+    if mystery:
+        d.css.append("@keyframes shake{0%,84%,100%{transform:translateX(0)}86%,94%{transform:translateX(-4px)}"
+                     "90%,98%{transform:translateX(4px)}}.shake{animation:shake 3s steps(1,end) infinite}"
+                     "@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-36px);opacity:0}}"
+                     ".rise{animation:rise 2.4s steps(9,end) infinite}")
+        d.add(f'<g class="shake">{sprite(icon, 36, 60, 6, cm)}</g>')
+        for k, (qx, qy) in enumerate([(44, 92), (118, 84), (80, 70)]):
+            d.add(f'<g class="rise" style="animation-delay:-{k * .8:.1f}s">{text("?", qx, qy, 2, "#fff3c4")}</g>')
+    else:
+        d.add(f'<g class="bob" style="animation-duration:1.6s">{sprite(icon, 36, 54, 6, cm)}</g>')
+        d.add(sparkle(118, 50, 2, P["gold"]))
+
+    # text block
+    tag_fill = P["accent"] if q["tag"].startswith("MAIN") else "#6b4fa0"
+    tag_svg, _ = plate(168, 28, q["tag"], tag_fill, P)
+    d.add(tag_svg)
+    title_fill = "#6b4fa0" if mystery else P["ink"]
+    title_svg = text(q["title"], 168, 68, 3, title_fill)
+    d.add(f'<g class="flick">{title_svg}</g>' if mystery else title_svg)
+    for i, line in enumerate(q["desc"][:2]):
+        d.add(text(line, 168, 100 + i * 20, 2, P["ink_dim"]))
+    d.add(text("LOOT", 168, 150, 2, P["ink_dim"]))
+    x = 226
+    for item in q["loot"]:
+        w = tw(item, 2) + 16
+        d.add(f'<path d="{notched(x, 144, w, 26, 3)}" fill="{P["ink"]}"/>'
+              f'<path d="{notched(x + 2, 146, w - 4, 22, 3)}" fill="{P["well"]}"/>'
+              + text(item, x + 8, 150, 2, P["ink"]))
+        x += w + 8
+
+    # right column: difficulty, status stamp, button
+    d.add(text("DIFFICULTY", 756, 32, 2, P["ink_dim"]))
+    diff = q.get("difficulty")
+    for i in range(5):
+        if diff is None:
+            d.add(f'<g class="blink" style="animation-duration:1.2s;animation-delay:-{i * .24:.2f}s">'
+                  f'{text("?", 756 + i * 22, 54, 3, "#6b4fa0")}</g>')
+        elif i < diff:
+            d.add(outlined(d, "★", 756 + i * 22, 54, 3, P["gold"], P["ink"], o=2))
+        else:
+            d.add(text("★", 756 + i * 22, 54, 3, P["empty"]))
+    done = status == "COMPLETED"
+    stamp_fill = P["green"] if done else P["orange"]
+    sx, sw = 756, 180
+    d.add(f'<path d="{notched(sx, 88, sw, 32)}" fill="{P["ink"]}"/><path d="{notched(sx + 3, 91, sw - 6, 26, 3)}" fill="{stamp_fill}"/>')
+    if done:
+        d.add(text("★ COMPLETED", sx + sw // 2, 97, 2, P["cream"], "middle"))
+        d.add(f'<clipPath id="stc"><rect x="{sx + 3}" y="91" width="{sw - 6}" height="26"/></clipPath>'
+              f'<g clip-path="url(#stc)"><rect class="shine" x="{sx - 20}" y="91" width="8" height="26" fill="#fff" opacity=".5"/></g>')
+        d.css.append(f"@keyframes shine{{0%{{transform:translateX(0)}}50%,100%{{transform:translateX({sw + 40}px)}}}}"
+                     ".shine{animation:shine 3s steps(20,end) infinite}")
+    else:
+        d.add(text("IN PROGRESS", sx + 14, 97, 2, P["cream"]))
+        for k in range(3):
+            d.add(rect(sx + 152 + k * 8, 107, 4, 4, P["cream"],
+                       f' class="blink" style="animation-duration:1.2s;animation-delay:-{(2 - k) * .3:.1f}s"'))
+    by = 130
+    if q.get("url"):
+        btn = (f'<path d="{notched(sx, by, sw, 40)}" fill="{P["ink"]}"/>'
+               f'<path d="{notched(sx + 3, by + 3, sw - 6, 34, 3)}" fill="{P["accent"]}"/>'
+               + rect(sx + 6, by + 3, sw - 12, 3, P["accent_hi"]) + rect(sx + 6, by + 31, sw - 12, 6, P["accent_lo"])
+               + text("VIEW REPO ►", sx + sw // 2, by + 12, 2, P["cream"], "middle"))
+        d.css.append("@keyframes press{0%,86%,100%{transform:translateY(0)}88%,95%{transform:translateY(3px)}}"
+                     ".press{animation:press 3.2s steps(1,end) infinite}")
+        d.add(f'<g class="press">{btn}</g>')
+    else:
+        d.add(f'<path d="{notched(sx, by, sw, 40)}" fill="{P["ink"]}"/>'
+              f'<path d="{notched(sx + 3, by + 3, sw - 6, 34, 3)}" fill="{P["ink_dim"]}"/>'
+              + f'<g class="blink" style="animation-duration:1.6s">{text("LOCKED · SOON", sx + sw // 2, by + 13, 2, P["cream"], "middle")}</g>')
+    return d.svg()
+
+
+# ------------------------------------------------------------------- skill tree
+def build_skill_tree(p, P):
+    tree = p["interests"]
+    W, H = 960, 444
+    d = Doc(W, H, "Research skill tree. Passionate about and exploring: " +
+            ", ".join(n["name"].title() for n in [tree["root"]] + tree["children"]))
+    d.add(frame(0, 0, W, H, P))
+    d.add(outlined(d, tree["title"], 480, 24, 3, P["title"], P["parchment"], o=1, anchor="middle", drop=(3, 3),
+                   drop_fill=P["gold"]))
+    d.add(text(tree["subtitle"], 480, 54, 2, P["ink_dim"], "middle"))
+
+    icons = {"brain": (ICON_BRAIN, {"K": P["ink"], "P": "#f7a1c0", "p": "#e0679a", "C": "#d0559a"}),
+             "eye": (ICON_EYE, {"K": P["ink"], "W": "#ffffff", "B": P["blue"], "D": P["ink"], "l": "#ffffff"}),
+             "bubble": (ICON_BUBBLE, {"K": P["ink"], "W": "#ffffff", "q": P["ink_dim"]}),
+             "hand": (ICON_HAND, {"K": P["ink"], "W": "#ffffff"})}
+
+    def node(cx, top, n, accent):
+        rows, cm = icons[n["icon"]]
+        size = 92
+        x0 = cx - size // 2
+        out = [f'<path d="{notched(x0 - 6, top - 6, size + 12, size + 12, 6)}" fill="{accent}" class="pulse"/>',
+               f'<path d="{notched(x0, top, size, size)}" fill="{P["ink"]}"/>',
+               mini_meadow(x0 + 4, top + 4, size - 8, size - 8, P)]
+        sw, sh = max(len(r) for r in rows) * 4, len(rows) * 4
+        out.append(f'<g class="bob" style="animation-duration:1.4s;animation-delay:-{random.Random(n["name"]).uniform(0, 1.4):.2f}s">'
+                   f'{sprite(rows, cx - sw // 2, top + (size - sh) // 2, 4, cm)}</g>')
+        out.append(text(n["name"], cx + 2, top + size + 18, 2, P["gold"], "middle") + text(n["name"], cx, top + size + 16, 2, accent, "middle"))
+        out.append(text(n["tagline"], cx, top + size + 38, 2, P["ink_dim"], "middle"))
+        return "".join(out)
+
+    root_top, child_top, bus_y, edge0 = 92, 280, 256, 244
+    xs = [176, 480, 784]
+    ink, well = P["ink"], P["well"]
+    edges = [rect(476, edge0, 8, bus_y - edge0 + 8, ink), rect(xs[0] - 4, bus_y, xs[-1] - xs[0] + 8, 8, ink)]
+    edges += [rect(x - 4, bus_y, 8, child_top - 6 - bus_y, ink) for x in xs]
+    edges += [rect(478, edge0 + 2, 4, bus_y - edge0 + 4, well), rect(xs[0] - 2, bus_y + 2, xs[-1] - xs[0] + 4, 4, well)]
+    edges += [rect(x - 2, bus_y + 2, 4, child_top - 8 - bus_y, well) for x in xs]
+    d.add("".join(edges))
+    # energy packets flowing from the root to every child
+    for k, x in enumerate(xs):
+        frames = (f"0%{{transform:translate(476px,{edge0}px)}}"
+                  f"25%{{transform:translate(476px,{bus_y}px)}}"
+                  f"75%{{transform:translate({x - 4}px,{bus_y}px)}}"
+                  f"100%{{transform:translate({x - 4}px,{child_top - 14}px)}}")
+        d.css.append(f"@keyframes en{k}{{{frames}}}.en{k}{{animation:en{k} 2.4s steps(24,end) infinite}}")
+        for j in range(2):
+            d.add(f'<g class="en{k}" style="animation-delay:-{j * 1.2:.1f}s">{rect(0, 0, 8, 8, P["ink"])}'
+                  f'{rect(2, 2, 4, 4, P["gold"])}</g>')
+    accents = [P["accent"], P["blue"], P["green"], P["pink"]]
+    d.add(node(480, root_top, tree["root"], accents[0]))
+    for i, (x, n) in enumerate(zip(xs, tree["children"])):
+        d.add(node(x, child_top, n, accents[1 + i % 3]))
+    for x, y in [(60, 110), (880, 100), (300, 150), (640, 140)]:
+        d.add(sparkle(x, y, 3, P["gold"], random.Random(x).uniform(0, 1.2)))
+    return d.svg()
+
+
+# ------------------------------------------------------------- github statistics
+STATS_QUERY = """
+query($l:String!){ user(login:$l){
+  followers{totalCount}
+  pullRequests{totalCount}
+  issues{totalCount}
+  repositoriesContributedTo(contributionTypes:[COMMIT,PULL_REQUEST,ISSUE,REPOSITORY]){totalCount}
+  repositories(first:100, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC){
+    totalCount
+    nodes{ name stargazerCount
+      languages(first:10, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } }
+  contributionsCollection{
+    totalCommitContributions
+    contributionCalendar{ totalContributions
+      weeks{ contributionDays{ date contributionCount contributionLevel } } } }
+} }"""
+
+
+def fetch_stats(login: str, token: str) -> dict:
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": {"l": login}}).encode(),
+        data=json.dumps({"query": STATS_QUERY, "variables": {"l": login}}).encode(),
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
                  "User-Agent": "pixel-profile-builder"},
     )
@@ -1024,26 +1317,214 @@ def fetch_contributions(login: str, token: str) -> int:
         data = json.load(resp)
     if data.get("errors"):
         raise RuntimeError(data["errors"])
-    return int(data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"])
+    u = data["data"]["user"]
+    langs: dict[str, dict] = {}
+    for repo in u["repositories"]["nodes"]:
+        if repo["name"].lower() == login.lower():  # skip this profile repo's own tooling
+            continue
+        for e in repo["languages"]["edges"]:
+            item = langs.setdefault(e["node"]["name"], {"name": e["node"]["name"], "color": e["node"]["color"] or "#8b7f6a", "size": 0})
+            item["size"] += e["size"]
+    cc = u["contributionsCollection"]
+    weeks = [[{"date": day["date"], "count": day["contributionCount"], "level": LEVELS.get(day["contributionLevel"], 0)}
+              for day in w["contributionDays"]] for w in cc["contributionCalendar"]["weeks"]]
+    return {
+        "stars": sum(r["stargazerCount"] for r in u["repositories"]["nodes"]),
+        "repos": u["repositories"]["totalCount"],
+        "followers": u["followers"]["totalCount"],
+        "prs": u["pullRequests"]["totalCount"],
+        "issues": u["issues"]["totalCount"],
+        "contributed_to": u["repositoriesContributedTo"]["totalCount"],
+        "commits": cc["totalCommitContributions"],
+        "contributions": cc["contributionCalendar"]["totalContributions"],
+        "weeks": weeks,
+        "languages": sorted(langs.values(), key=lambda x: -x["size"]),
+    }
+
+
+def streaks(weeks):
+    days = [d for w in weeks for d in w]
+    longest = run = 0
+    for day in days:
+        run = run + 1 if day["count"] else 0
+        longest = max(longest, run)
+    current = 0
+    tail = days[:]
+    if tail and tail[-1]["count"] == 0:
+        tail = tail[:-1]  # today may simply not have a contribution yet
+    for day in reversed(tail):
+        if not day["count"]:
+            break
+        current += 1
+    return current, longest
+
+
+def build_world_map(stats, P):
+    weeks = stats["weeks"]
+    W, H = 960, 236
+    d = Doc(W, H, f'World map: {stats["contributions"]} contributions in the last year, drawn as a meadow. '
+                  "A pixel caterpillar grazes the flowers and they grow back.")
+    d.add(frame(0, 0, W, H, P))
+    x0, y0, pitch = 72, 74, 16
+    d.add(outlined(d, f'★ {stats["contributions"]} CONTRIBUTIONS IN THE LAST YEAR', 24, 24, 2, P["title"],
+                   P["parchment"], o=1, drop=(2, 2), drop_fill=P["gold"]))
+    months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    last_m, last_x = None, -99
+    for c, w in enumerate(weeks):
+        m = int(w[0]["date"][5:7])
+        if m != last_m:
+            x = x0 + c * pitch
+            if x - last_x >= 44 and c < len(weeks) - 2:
+                d.add(text(months[m - 1], x, 52, 2, P["ink_dim"]))
+                last_x = x
+            last_m = m
+    for r, lab in ((1, "MON"), (3, "WED"), (5, "FRI")):
+        d.add(text(lab, 24, y0 + r * pitch + 1, 2, P["ink_dim"]))
+    # path of the caterpillar: column by column, alternating direction
+    cells = []
+    for c, w in enumerate(weeks):
+        rows = range(len(w)) if c % 2 == 0 else range(len(w) - 1, -1, -1)
+        cells += [(c, r) for r in rows]
+    dt = 0.07
+    T = round(len(cells) * dt + 3, 2)
+    d.css.append(f"@keyframes eat{{0%,42%{{opacity:0}}42.1%,100%{{opacity:1}}}}.eat{{animation:eat {T}s steps(1,end) infinite}}")
+    soil, grow = [], []
+    for c, w in enumerate(weeks):
+        for r, day in enumerate(w):
+            x, y = x0 + c * pitch, y0 + r * pitch
+            soil.append(px(x + 1, y + 1, 14, 14))
+    d.add(path(soil, TILE_BG[0]))
+    index = {cell: i for i, cell in enumerate(cells)}
+    for c, w in enumerate(weeks):
+        for r, day in enumerate(w):
+            lv = day["level"]
+            if not lv:
+                continue
+            x, y = x0 + c * pitch, y0 + r * pitch
+            tile = rect(x + 1, y + 1, 14, 14, TILE_BG[lv]) + sprite(TILE_DECOR[lv], x + 1, y + 1, 2, TILE_C[lv])
+            grow.append(f'<g class="eat" style="animation-delay:{index[(c, r)] * dt:.2f}s">{tile}</g>')
+    d.add("".join(grow))
+    # caterpillar keyframes (head) - body segments reuse them with a time lag
+    pts = [(-1, 0)] + cells + [(len(weeks), cells[-1][1])]
+    total = len(pts) * dt
+    frames = []
+    for i, (c, r) in enumerate(pts):
+        frames.append(f"{i * dt / T * 100:.3f}%{{transform:translate({x0 + c * pitch}px,{y0 + r * pitch}px)}}")
+    frames.append(f"100%{{transform:translate({x0 + pts[-1][0] * pitch}px,{y0 + pts[-1][1] * pitch}px)}}")
+    d.css.append(f"@keyframes crawl{{{''.join(frames)}}}.crawl{{animation:crawl {T}s steps(1,end) infinite}}")
+    cm = {"K": P["ink"], "R": P["accent"], "W": "#ffffff", "O": "#f4a259", "Y": P["gold"]}
+    for k in range(4, 0, -1):
+        d.add(f'<g class="crawl" style="animation-delay:-{T - k * dt:.2f}s">{sprite(CAT_SEG, 0, 0, 2, cm)}</g>')
+    d.add(f'<g class="crawl">{sprite(CAT_HEAD_MINI, 0, 0, 2, cm)}</g>')
+    # legend
+    lx = W - 24 - (5 * pitch + tw("LESS", 2) + tw("MORE", 2) + 24)
+    d.add(text("LESS", lx, 200, 2, P["ink_dim"]))
+    for lv in range(5):
+        x = lx + tw("LESS", 2) + 12 + lv * pitch
+        d.add(rect(x + 1, 197, 14, 14, TILE_BG[lv]))
+        if lv:
+            d.add(sprite(TILE_DECOR[lv], x + 1, 197, 2, TILE_C[lv]))
+    d.add(text("MORE", lx + tw("LESS", 2) + 24 + 5 * pitch, 200, 2, P["ink_dim"]))
+    d.add(text("UPDATED DAILY BY GITHUB ACTIONS", 24, 200, 2, P["ink_dim"]))
+    return d.svg()
+
+
+def build_battle_stats(stats, P):
+    W, H = 960, 312
+    d = Doc(W, H, "")
+    cur, longest = streaks(stats["weeks"])
+    # left panel: battle stats
+    d.add(frame(0, 0, 472, 204, P))
+    d.add(outlined(d, "BATTLE STATS", 24, 24, 3, P["title"], P["parchment"], o=1, drop=(3, 3), drop_fill=P["gold"]))
+    rows = [("★", P["gold"], "STARS EARNED", stats["stars"]),
+            ("►", P["green"], "COMMITS (LAST YEAR)", stats["commits"]),
+            ("◆", P["blue"], "PULL REQUESTS", stats["prs"]),
+            ("!", P["accent"], "ISSUES OPENED", stats["issues"]),
+            ("♥", P["pink"], "PUBLIC REPOS", stats["repos"]),
+            ("+", P["orange"], "CONTRIBUTED TO", stats["contributed_to"])]
+    for i, (ic, col, label, val) in enumerate(rows):
+        y = 64 + i * 22
+        d.add(outlined(d, ic, 24, y, 2, col, P["ink"], o=1))
+        d.add(text(label, 46, y, 2, P["ink"]))
+        d.add(text(str(val), 446, y, 2, P["ink"], "end"))
+        d.add(rect(46 + tw(label, 2) + 8, y + 10, max(0, 446 - tw(str(val), 2) - 8 - (46 + tw(label, 2) + 8)), 2,
+                   P["ink_dim"], ' opacity=".25"'))
+    # right panel: language bar
+    d.add(frame(488, 0, 472, 204, P))
+    d.add(outlined(d, "SPELL AFFINITY", 512, 24, 3, P["title"], P["parchment"], o=1, drop=(3, 3), drop_fill=P["gold"]))
+    langs = stats["languages"][:6]
+    total = sum(item["size"] for item in stats["languages"]) or 1
+    n, pitch = 30, 14
+    d.add(rect(510, 62, n * pitch + 2, 20, P["ink"]))
+    cum, seg_cols = 0.0, []
+    for item in stats["languages"]:
+        cum += item["size"] / total
+        seg_cols.append((cum, item["color"]))
+    for i in range(n):
+        mid = (i + .5) / n
+        col = next((c for edge, c in seg_cols if mid <= edge + 1e-9), seg_cols[-1][1] if seg_cols else P["empty"])
+        seg = rect(512 + i * pitch, 64, pitch - 2, 16, col) + rect(512 + i * pitch, 64, pitch - 2, 3, "#ffffff", ' opacity=".4"')
+        d.add(f'<g class="sg" style="animation-delay:{.3 + i * .03:.2f}s">{seg}</g>')
+    for i, item in enumerate(langs):
+        x = 512 + (i % 2) * 216
+        y = 104 + (i // 2) * 30
+        pct = item["size"] / total * 100
+        d.add(rect(x, y, 14, 14, P["ink"]), rect(x + 2, y + 2, 10, 10, item["color"]))
+        name = item["name"].upper()[:10]
+        d.add(text(name, x + 22, y + 1, 2, P["ink"]))
+        d.add(text(f"{pct:.1f}%", x + 200, y + 1, 2, P["ink_dim"], "end"))
+    # bottom panel: streaks
+    d.add(frame(0, 216, 960, 96, P))
+    blocks = [(160, str(stats["contributions"]), "CONTRIBUTIONS (1Y)", P["ink"]),
+              (480, str(cur), "CURRENT STREAK", P["accent"]),
+              (800, str(longest), "LONGEST STREAK (1Y)", P["ink"])]
+    for cx, num, label, col in blocks:
+        d.add(outlined(d, num, cx, 234, 5, col, P["parchment"], o=1, anchor="middle", drop=(4, 4), drop_fill=P["gold"]))
+        d.add(text(label, cx, 280, 2, P["ink_dim"], "middle"))
+    for x in (320, 640):
+        d.add("".join(rect(x - 2, y, 4, 8, P["ink_dim"], ' opacity=".35"') for y in range(232, 296, 14)))
+    fx = 480 - tw(blocks[1][1], 5) // 2 - 44
+    fc = {"R": P["accent"], "O": P["orange"], "Y": P["gold"], "W": "#fffbe8"}
+    d.add(f'<g class="blink" style="animation-duration:.5s">{sprite(FLAME, fx, 230, 4, fc)}</g>'
+          f'<g class="blink" style="animation-duration:.5s;animation-delay:-.25s">'
+          f'{sprite(tuple(r[::-1] for r in FLAME), fx, 230, 4, fc)}</g>')
+    lang_txt = ", ".join(f'{x["name"]} {x["size"] / total * 100:.0f}%' for x in langs)
+    d.label = (f'Battle stats: {stats["stars"]} stars, {stats["commits"]} commits last year, {stats["prs"]} pull requests, '
+               f'{stats["issues"]} issues, {stats["repos"]} public repos. Languages: {lang_txt}. '
+               f'{stats["contributions"]} contributions in the last year, current streak {cur}, longest streak {longest}.')
+    return d.svg()
+
+
+HEADERS = [
+    ("status", "CHARACTER STATUS", "♥", "accent"),
+    ("inventory", "INVENTORY & SKILL TREE", "◆", "blue"),
+    ("quests", "QUEST LOG", "★", "gold"),
+    ("worldmap", "WORLD MAP & BATTLE STATS", "►", "green"),
+    ("save", "SAVE POINT & PORTALS", "◆", "gold"),
+]
+STATS_FILE = ROOT / "data" / "github-stats.json"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fetch-exp", action="store_true", help="store GitHub contributions (last 12 months) as EXP")
+    ap.add_argument("--fetch", "--fetch-exp", dest="fetch", action="store_true",
+                    help="refresh data/github-stats.json and the EXP bar from the GitHub API (needs GH_TOKEN)")
     args = ap.parse_args()
     check_sprites()
 
     profile = json.loads(PROFILE.read_text(encoding="utf-8"))
-    if args.fetch_exp:
+    if args.fetch:
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
         if not token:
-            sys.exit("GH_TOKEN (or GITHUB_TOKEN) is required for --fetch-exp")
-        total = fetch_contributions(profile["username"], token)
+            sys.exit("GH_TOKEN (or GITHUB_TOKEN) is required for --fetch")
+        stats = fetch_stats(profile["username"], token)
+        STATS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        STATS_FILE.write_text(json.dumps(stats, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         for bar in profile["bars"]:
             if bar["key"] == "EXP":
-                bar["value"] = total
+                bar["value"] = stats["contributions"]
         PROFILE.write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"EXP updated: {total} contributions")
+        print(f'Stats updated: {stats["contributions"]} contributions, {stats["stars"]} stars')
 
     P = profile["palette"]
     out = {
@@ -1051,16 +1532,25 @@ def main() -> None:
         "pixel-dialog.svg": build_dialog(profile, P),
         "status-card.svg": build_status(profile, P),
         "stats-card.svg": build_stats(profile, P),
+        "skill-tree.svg": build_skill_tree(profile, P),
         "save-point.svg": build_save(P),
-        "boss.svg": build_boss(P),
         "avatar.svg": build_avatar(P),
     }
+    for q in profile["quests"]:
+        out[f'quests/{q["slug"]}.svg'] = build_quest(q, P)
+    if STATS_FILE.exists():
+        stats = json.loads(STATS_FILE.read_text(encoding="utf-8"))
+        out["world-map.svg"] = build_world_map(stats, P)
+        out["battle-stats.svg"] = build_battle_stats(stats, P)
+    else:
+        print("  (no data/github-stats.json yet: run with --fetch to draw the world map and battle stats)")
     for slug, title, icon, color in HEADERS:
         out[f"headers/{slug}.svg"] = build_header(title, icon, P, P[color])
 
-    (ASSETS / "headers").mkdir(parents=True, exist_ok=True)
     for name, svg in out.items():
-        (ASSETS / name).write_text(svg, encoding="utf-8", newline="\n")
+        target = ASSETS / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(svg, encoding="utf-8", newline="\n")
         print(f"  wrote assets/{name}  ({len(svg) / 1024:.1f} KB)")
 
 
