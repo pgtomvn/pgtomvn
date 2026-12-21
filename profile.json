@@ -61,8 +61,7 @@
   "bio_dialog": [
     "* EVERY STUMBLE IS JUST A FAILED TEST CASE ON",
     "  THE WAY TO A PERFECT BUILD.",
-    "* KEEP MOVING FORWARD, KEEP LEARNING!",
-    "  ~ CURIOUS ABOUT AI, CV, NLP & HCI"
+    "* KEEP MOVING FORWARD, KEEP LEARNING!"
   ],
   "palette": {
     "ink": "#3a2414",
@@ -138,28 +137,39 @@
   "interests": {
     "title": "★ RESEARCH SKILL TREE ★",
     "subtitle": "PASSIONATE ABOUT & CURRENTLY EXPLORING",
-    "root": {
+    "ai": {
       "name": "ARTIFICIAL INTELLIGENCE",
       "tagline": "LEARNING FROM DATA",
       "icon": "brain"
     },
-    "children": [
+    "ai_children": [
       {
         "name": "COMPUTER VISION",
-        "tagline": "TEACHING MACHINES TO SEE",
-        "icon": "eye"
+        "tagline": "MACHINES THAT SEE",
+        "icon": "eye",
+        "alt": "Computer Vision"
       },
       {
         "name": "NLP",
-        "tagline": "MAKING SENSE OF WORDS",
-        "icon": "bubble"
+        "tagline": "WORDS TO MEANING",
+        "icon": "bubble",
+        "alt": "Natural Language Processing"
       },
       {
-        "name": "HCI",
-        "tagline": "DESIGNING FOR HUMANS",
-        "icon": "hand"
+        "name": "& MORE...",
+        "tagline": "ALWAYS EXPLORING",
+        "icon": "bulb",
+        "alt": "and more"
       }
-    ]
+    ],
+    "hci": {
+      "name": "HCI",
+      "tagline": [
+        "HUMAN-COMPUTER",
+        "INTERACTION"
+      ],
+      "icon": "hand"
+    }
   },
   "quests": [
     {
@@ -184,7 +194,7 @@
     },
     {
       "slug": "studious",
-      "tag": "MAIN QUEST",
+      "tag": "SIDE QUEST",
       "title": "STUDIOUS - STUDY TRACKER",
       "icon": "book",
       "desc": [
@@ -199,7 +209,8 @@
       ],
       "difficulty": 4,
       "status": "COMPLETED",
-      "url": "https://github.com/pgtomvn/StudioUS"
+      "url": "https://github.com/pgtomvn/StudioUS",
+      "tag_color": "blue"
     },
     {
       "slug": "datamate",
@@ -219,6 +230,119 @@
       "difficulty": null,
       "status": "IN PROGRESS",
       "url": null
+    }
+  ],
+  "inventory": [
+    {
+      "title": "WEAPONS",
+      "subtitle": "LANGUAGES",
+      "icon": "sword",
+      "items": [
+        {
+          "name": "PYTHON",
+          "abbr": "PY",
+          "bg": "#3776ab",
+          "fg": "#ffd43b"
+        },
+        {
+          "name": "C++",
+          "abbr": "C++",
+          "bg": "#00599c",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "TYPESCRIPT",
+          "abbr": "TS",
+          "bg": "#3178c6",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "JAVASCRIPT",
+          "abbr": "JS",
+          "bg": "#f7df1e",
+          "fg": "#3a2414"
+        },
+        {
+          "name": "HTML5 / CSS3",
+          "abbr": "</>",
+          "bg": "#e34f26",
+          "fg": "#ffffff"
+        }
+      ]
+    },
+    {
+      "title": "ARMOR",
+      "subtitle": "FRAMEWORKS",
+      "icon": "shield",
+      "items": [
+        {
+          "name": "PYTORCH",
+          "abbr": "PT",
+          "bg": "#ee4c2c",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "FASTAPI",
+          "abbr": "FA",
+          "bg": "#009688",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "REACT",
+          "abbr": "RE",
+          "bg": "#20232a",
+          "fg": "#61dafb"
+        },
+        {
+          "name": "VITE",
+          "abbr": "VI",
+          "bg": "#646cff",
+          "fg": "#ffd62e"
+        },
+        {
+          "name": "VITEST",
+          "abbr": "VT",
+          "bg": "#6e9f18",
+          "fg": "#ffffff"
+        }
+      ]
+    },
+    {
+      "title": "POTIONS",
+      "subtitle": "TOOLS & AI",
+      "icon": "potion",
+      "items": [
+        {
+          "name": "GIT",
+          "abbr": "GIT",
+          "bg": "#f05032",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "GITHUB ACTIONS",
+          "abbr": "GHA",
+          "bg": "#2088ff",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "JUPYTER",
+          "abbr": "JUP",
+          "bg": "#f37626",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "LATEX",
+          "abbr": "TEX",
+          "bg": "#008080",
+          "fg": "#ffffff"
+        },
+        {
+          "name": "CLAUDE",
+          "abbr": "AI",
+          "bg": "#d97757",
+          "fg": "#ffffff"
+        }
+      ]
     }
   ]
 }

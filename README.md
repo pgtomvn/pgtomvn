@@ -37,7 +37,7 @@
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="assets/pixel-dialog.svg" width="100%" alt="Every stumble is just a failed test case on the way to a perfect build. Keep moving forward, keep learning! Curious about AI, computer vision, NLP and human-computer interaction.">
+      <img src="assets/pixel-dialog.svg" width="100%" alt="Every stumble is just a failed test case on the way to a perfect build. Keep moving forward, keep learning!">
     </td>
   </tr>
 </table>
@@ -47,47 +47,16 @@
 <a id="inventory"></a>
 <img src="assets/headers/inventory.svg" width="100%" alt="Inventory and skill tree">
 
-<div align="center">
-<table>
-  <tr>
-    <th align="center">⚔️ MAIN-HAND WEAPONS<br><sub>languages</sub></th>
-    <th align="center">🛡️ ARMOR &amp; SHIELDS<br><sub>frameworks &amp; libraries</sub></th>
-    <th align="center">🧪 POTIONS &amp; ARTIFACTS<br><sub>tools · research · AI</sub></th>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="https://img.shields.io/badge/Python-1f4f3a?style=for-the-badge&logo=python&logoColor=f6d365" alt="Python"><br>
-      <img src="https://img.shields.io/badge/C++-1f4f3a?style=for-the-badge&logo=cplusplus&logoColor=b9ea6a" alt="C++"><br>
-      <img src="https://img.shields.io/badge/TypeScript-1f4f3a?style=for-the-badge&logo=typescript&logoColor=8ac3ee" alt="TypeScript"><br>
-      <img src="https://img.shields.io/badge/JavaScript-1f4f3a?style=for-the-badge&logo=javascript&logoColor=f6d365" alt="JavaScript"><br>
-      <img src="https://img.shields.io/badge/HTML5_/_CSS3-1f4f3a?style=for-the-badge&logo=html5&logoColor=f47a55" alt="HTML5 and CSS3">
-    </td>
-    <td align="center" valign="top">
-      <img src="https://img.shields.io/badge/PyTorch-1f4f3a?style=for-the-badge&logo=pytorch&logoColor=f47a55" alt="PyTorch"><br>
-      <img src="https://img.shields.io/badge/FastAPI-1f4f3a?style=for-the-badge&logo=fastapi&logoColor=b9ea6a" alt="FastAPI"><br>
-      <img src="https://img.shields.io/badge/React-1f4f3a?style=for-the-badge&logo=react&logoColor=8ac3ee" alt="React"><br>
-      <img src="https://img.shields.io/badge/Vite-1f4f3a?style=for-the-badge&logo=vite&logoColor=f6d365" alt="Vite"><br>
-      <img src="https://img.shields.io/badge/Vitest-1f4f3a?style=for-the-badge&logo=vitest&logoColor=b9ea6a" alt="Vitest">
-    </td>
-    <td align="center" valign="top">
-      <img src="https://img.shields.io/badge/Git-1f4f3a?style=for-the-badge&logo=git&logoColor=f47a55" alt="Git"><br>
-      <img src="https://img.shields.io/badge/GitHub_Actions-1f4f3a?style=for-the-badge&logo=githubactions&logoColor=8ac3ee" alt="GitHub Actions"><br>
-      <img src="https://img.shields.io/badge/Jupyter-1f4f3a?style=for-the-badge&logo=jupyter&logoColor=f47a55" alt="Jupyter"><br>
-      <img src="https://img.shields.io/badge/LaTeX-1f4f3a?style=for-the-badge&logo=latex&logoColor=ffffff" alt="LaTeX"><br>
-      <img src="https://img.shields.io/badge/Claude-1f4f3a?style=for-the-badge&logo=claude&logoColor=f47a55" alt="Claude">
-    </td>
-  </tr>
-</table>
-</div>
+<img src="assets/inventory.svg" width="100%" alt="Inventory. Weapons (languages): Python, C++, TypeScript, JavaScript, HTML5 and CSS3. Armor (frameworks): PyTorch, FastAPI, React, Vite, Vitest. Potions (tools and AI): Git, GitHub Actions, Jupyter, LaTeX, Claude.">
 
-<img src="assets/skill-tree.svg" width="100%" alt="Research skill tree. Passionate about and currently exploring: Artificial Intelligence, branching into Computer Vision, Natural Language Processing and Human-Computer Interaction.">
+<img src="assets/skill-tree.svg" width="100%" alt="Research skill tree. Passionate about and currently exploring: Artificial Intelligence (Computer Vision, NLP and more) and Human-Computer Interaction.">
 
 <!-- ═══════════════ 4 · QUEST LOG ═══════════════ -->
 <a id="quests"></a>
 <img src="assets/headers/quests.svg" width="100%" alt="Quest log">
 
 <a href="https://github.com/pgtomvn/AIC2026"><img src="assets/quests/aic2026.svg" width="100%" alt="Main quest, completed: AIC 2026 – EviBind Browser, a multimodal AI video retrieval system for the Ho Chi Minh City AI Challenge 2026. Difficulty 5 of 5. View repo."></a>
-<a href="https://github.com/pgtomvn/StudioUS"><img src="assets/quests/studious.svg" width="100%" alt="Main quest, completed: StudioUS – an offline-first pixel app tracking credits, GPA and graduation goals for HCMUS students. Difficulty 4 of 5. View repo."></a>
+<a href="https://github.com/pgtomvn/StudioUS"><img src="assets/quests/studious.svg" width="100%" alt="Side quest, completed: StudioUS – an offline-first pixel app tracking credits, GPA and graduation goals for HCMUS students. Difficulty 4 of 5. View repo."></a>
 <img src="assets/quests/datamate.svg" width="100%" alt="Side quest, research, in progress: DataMate – a mysterious research quest. Details unlock soon.">
 
 <!-- ═══════════════ 5 · WORLD MAP & BATTLE STATS ═══════════════ -->

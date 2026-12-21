@@ -3,7 +3,7 @@
 ## 0. Cấu trúc
 
 ```
-README.md                         ← trang profile (sửa trực tiếp badge, link, thứ tự các mục)
+README.md                         ← trang profile (sửa trực tiếp link, thứ tự các mục)
 profile.json                      ← DỮ LIỆU NHÂN VẬT, QUEST, SKILL TREE, BẢNG MÀU → sinh toàn bộ SVG
 tools/build_assets.py             ← bộ vẽ pixel: font 5x7, sprite, khung, animation
 data/github-stats.json            ← số liệu GitHub (workflow tự cập nhật mỗi ngày)
@@ -35,9 +35,10 @@ Hoặc vào tab **Actions → Update stats → Run workflow**.
 | `display_name`, `class`, `level`, `location` | Chữ trên banner và bảng trạng thái |
 | `bars` | HP/MP/EXP. `EXP` = số contribution 12 tháng qua, tự cập nhật; `max: "auto"` làm tròn lên bội 500 |
 | `stats` | STR/INT/DEX/CHA, thang 0–20; `color` là tên một màu trong `palette` |
-| `banner_dialog` (≤ 37 ký tự/dòng), `bio_dialog` (≤ 48 ký tự/dòng) | Lời thoại gõ chữ |
-| `interests` | Skill tree: `root` (AI) và `children` (CV, NLP, HCI). `icon` là `brain`, `eye`, `bubble` hoặc `hand` |
-| `quests` | Thẻ Quest Log. Mỗi quest có `slug` (tên file SVG), `tag`, `title`, `desc` (2 dòng, ≤ 47 ký tự), `loot`, `difficulty` (1–5, hoặc `null` để hiện `?????`), `status` (`COMPLETED` / `IN PROGRESS`), `url` (hoặc `null` → nút “LOCKED · SOON”), `icon` (`film`, `book`, `chest`), `mystery: true` để làm thẻ bí ẩn |
+| `banner_dialog` (≤ 37 ký tự/dòng), `bio_dialog` (≤ 48 ký tự/dòng; khung tự cao theo số dòng) | Lời thoại gõ chữ |
+| `interests` | Skill tree: `ai` nối tới các nhánh `ai_children` (CV, NLP, & MORE), và `hci` nối với AI bằng dấu &. `icon` là `brain`, `eye`, `bubble`, `hand` hoặc `bulb`; `tagline` có thể là một dòng hoặc danh sách nhiều dòng |
+| `inventory` | Ba túi đồ (WEAPONS / ARMOR / POTIONS). Mỗi món: `name`, `abbr` (≤ 3 ký tự hiện trong ô), `bg` (màu ô), `fg` (màu chữ). `icon` của túi là `sword`, `shield` hoặc `potion` |
+| `quests` | Thẻ Quest Log. Mỗi quest có `slug` (tên file SVG), `tag`, `tag_color` (tùy chọn, tên màu trong `palette`), `title`, `desc` (2 dòng, ≤ 47 ký tự), `loot`, `difficulty` (1–5, hoặc `null` để hiện `?????`), `status` (`COMPLETED` / `IN PROGRESS`), `url` (hoặc `null` → nút “LOCKED · SOON”), `icon` (`film`, `book`, `chest`), `mystery: true` để làm thẻ bí ẩn |
 
 Thêm quest mới: thêm một mục vào `quests`, chạy lệnh vẽ, rồi trong README thêm một dòng `<a href="..."><img src="assets/quests/<slug>.svg" width="100%"></a>`. Khi DataMate công khai: đổi `title`, `desc`, `loot`, `difficulty`, `url`, bỏ `mystery`, rồi bọc ảnh trong README bằng thẻ `<a>`.
 

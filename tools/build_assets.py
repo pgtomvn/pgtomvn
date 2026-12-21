@@ -900,7 +900,7 @@ def build_stats(p, P):
 
 
 def build_dialog(p, P):
-    W, H = 960, 228
+    W, H = 960, 84 + 38 * len(p["bio_dialog"])
     d = Doc(W, H, " ".join(s.strip(" *~") for s in p["bio_dialog"]))
     d.add(frame(0, 14, W, H - 14, P))
     name = p["display_name"]
@@ -911,7 +911,7 @@ def build_dialog(p, P):
     body, tcss, t_end = typing(p["bio_dialog"], 40, 54, 3, 38, P["parchment"], P["ink"], cycle, "dt", start=0.5, cps=18)
     d.add(body)
     d.css.append(tcss)
-    arrow, acss = next_arrow(916, 196, 2, P["accent"], cycle, t_end, "dt")
+    arrow, acss = next_arrow(916, H - 32, 2, P["accent"], cycle, t_end, "dt")
     d.add(arrow)
     d.css.append(acss)
     return d.svg(clip=False)
@@ -1172,7 +1172,7 @@ def build_quest(q, P):
         d.add(sparkle(118, 50, 2, P["gold"]))
 
     # text block
-    tag_fill = P["accent"] if q["tag"].startswith("MAIN") else "#6b4fa0"
+    tag_fill = P[q["tag_color"]] if q.get("tag_color") else (P["accent"] if q["tag"].startswith("MAIN") else "#6b4fa0")
     tag_svg, _ = plate(168, 28, q["tag"], tag_fill, P)
     d.add(tag_svg)
     title_fill = "#6b4fa0" if mystery else P["ink"]
@@ -1235,56 +1235,130 @@ def build_quest(q, P):
 def build_skill_tree(p, P):
     tree = p["interests"]
     W, H = 960, 444
-    d = Doc(W, H, "Research skill tree. Passionate about and exploring: " +
-            ", ".join(n["name"].title() for n in [tree["root"]] + tree["children"]))
+    ai, hci, kids = tree["ai"], tree["hci"], tree["ai_children"]
+    d = Doc(W, H, "Research skill tree. Passionate about and currently exploring: Artificial Intelligence ("
+            + ", ".join(k["alt"] for k in kids) + ") and Human-Computer Interaction.")
     d.add(frame(0, 0, W, H, P))
     d.add(outlined(d, tree["title"], 480, 24, 3, P["title"], P["parchment"], o=1, anchor="middle", drop=(3, 3),
                    drop_fill=P["gold"]))
     d.add(text(tree["subtitle"], 480, 54, 2, P["ink_dim"], "middle"))
 
-    icons = {"brain": (ICON_BRAIN, {"K": P["ink"], "P": "#f7a1c0", "p": "#e0679a", "C": "#d0559a"}),
-             "eye": (ICON_EYE, {"K": P["ink"], "W": "#ffffff", "B": P["blue"], "D": P["ink"], "l": "#ffffff"}),
-             "bubble": (ICON_BUBBLE, {"K": P["ink"], "W": "#ffffff", "q": P["ink_dim"]}),
-             "hand": (ICON_HAND, {"K": P["ink"], "W": "#ffffff"})}
+    icons = {"brain": (ICON_BRAIN, {"K": P["ink"], "P": "#f7a1c0", "p": "#e0679a", "C": "#d0559a"}, 4),
+             "eye": (ICON_EYE, {"K": P["ink"], "W": "#ffffff", "B": P["blue"], "D": P["ink"], "l": "#ffffff"}, 4),
+             "bubble": (ICON_BUBBLE, {"K": P["ink"], "W": "#ffffff", "q": P["ink_dim"]}, 4),
+             "hand": (ICON_HAND, {"K": P["ink"], "W": "#ffffff"}, 4),
+             "bulb": (BULB, {"K": P["ink"], "Y": P["gold"], "W": "#ffffff", "G": "#9aa3ad"}, 6)}
 
     def node(cx, top, n, accent):
-        rows, cm = icons[n["icon"]]
+        rows, cm, sc = icons[n["icon"]]
         size = 92
         x0 = cx - size // 2
         out = [f'<path d="{notched(x0 - 6, top - 6, size + 12, size + 12, 6)}" fill="{accent}" class="pulse"/>',
                f'<path d="{notched(x0, top, size, size)}" fill="{P["ink"]}"/>',
                mini_meadow(x0 + 4, top + 4, size - 8, size - 8, P)]
-        sw, sh = max(len(r) for r in rows) * 4, len(rows) * 4
+        sw, sh = max(len(r) for r in rows) * sc, len(rows) * sc
         out.append(f'<g class="bob" style="animation-duration:1.4s;animation-delay:-{random.Random(n["name"]).uniform(0, 1.4):.2f}s">'
-                   f'{sprite(rows, cx - sw // 2, top + (size - sh) // 2, 4, cm)}</g>')
-        out.append(text(n["name"], cx + 2, top + size + 18, 2, P["gold"], "middle") + text(n["name"], cx, top + size + 16, 2, accent, "middle"))
-        out.append(text(n["tagline"], cx, top + size + 38, 2, P["ink_dim"], "middle"))
+                   f'{sprite(rows, cx - sw // 2, top + (size - sh) // 2, sc, cm)}</g>')
+        out.append(text(n["name"], cx + 2, top + size + 18, 2, P["gold"], "middle")
+                   + text(n["name"], cx, top + size + 16, 2, accent, "middle"))
+        taglines = n["tagline"] if isinstance(n["tagline"], list) else [n["tagline"]]
+        for i, line in enumerate(taglines):
+            out.append(text(line, cx, top + size + 38 + i * 20, 2, P["ink_dim"], "middle"))
         return "".join(out)
 
-    root_top, child_top, bus_y, edge0 = 92, 280, 256, 244
-    xs = [176, 480, 784]
+    ax, ai_top = 400, 92
+    xs = [150, 400, 650]
+    hx, hci_top = 836, 186
+    child_top, bus_y, edge0 = 280, 256, 244
+    link_y = ai_top + 42
     ink, well = P["ink"], P["well"]
-    edges = [rect(476, edge0, 8, bus_y - edge0 + 8, ink), rect(xs[0] - 4, bus_y, xs[-1] - xs[0] + 8, 8, ink)]
+    # AI -> children: trunk, bus, drops
+    edges = [rect(ax - 4, edge0, 8, bus_y - edge0 + 8, ink), rect(xs[0] - 4, bus_y, xs[-1] - xs[0] + 8, 8, ink)]
     edges += [rect(x - 4, bus_y, 8, child_top - 6 - bus_y, ink) for x in xs]
-    edges += [rect(478, edge0 + 2, 4, bus_y - edge0 + 4, well), rect(xs[0] - 2, bus_y + 2, xs[-1] - xs[0] + 4, 4, well)]
+    edges += [rect(ax - 2, edge0 + 2, 4, bus_y - edge0 + 4, well), rect(xs[0] - 2, bus_y + 2, xs[-1] - xs[0] + 4, 4, well)]
     edges += [rect(x - 2, bus_y + 2, 4, child_top - 8 - bus_y, well) for x in xs]
+    # AI & HCI: elbow link from the AI node to the HCI node
+    lx0 = ax + 46 + 6
+    edges += [rect(lx0, link_y, hx + 4 - lx0, 8, ink), rect(hx - 4, link_y, 8, hci_top - 6 - link_y, ink),
+              rect(lx0, link_y + 2, hx + 2 - lx0, 4, well), rect(hx - 2, link_y + 2, 4, hci_top - 8 - link_y, well)]
     d.add("".join(edges))
-    # energy packets flowing from the root to every child
-    for k, x in enumerate(xs):
-        frames = (f"0%{{transform:translate(476px,{edge0}px)}}"
-                  f"25%{{transform:translate(476px,{bus_y}px)}}"
-                  f"75%{{transform:translate({x - 4}px,{bus_y}px)}}"
-                  f"100%{{transform:translate({x - 4}px,{child_top - 14}px)}}")
-        d.css.append(f"@keyframes en{k}{{{frames}}}.en{k}{{animation:en{k} 2.4s steps(24,end) infinite}}")
+    routes = [[(ax - 4, edge0), (ax - 4, bus_y), (x - 4, bus_y), (x - 4, child_top - 14)] for x in xs]
+    routes.append([(lx0, link_y), (hx - 4, link_y), (hx - 4, hci_top - 14)])
+    for k, pts in enumerate(routes):
+        lengths = [abs(bx - ax_) + abs(by - ay) for (ax_, ay), (bx, by) in zip(pts, pts[1:])]
+        total, acc = sum(lengths) or 1, 0
+        frames = [f"0%{{transform:translate({pts[0][0]}px,{pts[0][1]}px)}}"]
+        for (bx, by), seg in zip(pts[1:], lengths):
+            acc += seg
+            frames.append(f"{acc / total * 100:.1f}%{{transform:translate({bx}px,{by}px)}}")
+        d.css.append(f"@keyframes en{k}{{{''.join(frames)}}}.en{k}{{animation:en{k} 2.4s steps(24,end) infinite}}")
         for j in range(2):
             d.add(f'<g class="en{k}" style="animation-delay:-{j * 1.2:.1f}s">{rect(0, 0, 8, 8, P["ink"])}'
                   f'{rect(2, 2, 4, 4, P["gold"])}</g>')
-    accents = [P["accent"], P["blue"], P["green"], P["pink"]]
-    d.add(node(480, root_top, tree["root"], accents[0]))
-    for i, (x, n) in enumerate(zip(xs, tree["children"])):
-        d.add(node(x, child_top, n, accents[1 + i % 3]))
-    for x, y in [(60, 110), (880, 100), (300, 150), (640, 140)]:
+    # the "&" badge on the AI-HCI link
+    bx = (lx0 + hx) // 2 - 22
+    d.add(f'<g class="bob" style="animation-duration:1.8s"><path d="{notched(bx, link_y - 18, 44, 44)}" fill="{ink}"/>'
+          f'<path d="{notched(bx + 3, link_y - 15, 38, 38, 3)}" fill="{P["gold"]}"/>'
+          + text("&", bx + 22, link_y - 6, 3, ink, "middle") + "</g>")
+    d.add(node(ax, ai_top, ai, P["accent"]))
+    for x, n, col in zip(xs, kids, [P["blue"], P["green"], P["orange"]]):
+        d.add(node(x, child_top, n, col))
+    d.add(node(hx, hci_top, hci, P["pink"]))
+    for x, y in [(60, 110), (900, 100), (760, 380), (560, 90), (200, 150)]:
         d.add(sparkle(x, y, 3, P["gold"], random.Random(x).uniform(0, 1.2)))
+    return d.svg()
+
+
+SWORD = ("..........KK", ".........KWK", "........KWLK", ".......KWLK.", "......KWLK..", ".K...KWLK...",
+         "KYK.KWLK....", ".KYKWLK.....", "..KYYK......", "..KBKYK.....", ".KBK.KYK....", "KBK...K.....")
+SHIELD = ("KKKKKKKKKKKK", "KBBBBBYYYYYK", "KBWBBBYYYYYK", "KBBBBBYYYYYK", "KBBBBBYYYYYK", "KYYYYYBBBBBK",
+          "KYYYYYBBBBBK", ".KYYYYBBBBK.", ".KYYYYBBBBK.", "..KYYYBBBK..", "...KYYBBK...", "....KKKK....")
+POTION = ("....KK....", "...KBBK...", "...KKKK...", "...KWWK...", "..KWWWWK..", ".KWWWWWWK.", "KWGGGGGGWK",
+          "KGGWGGGGGK", "KGGGGGGGGK", "KGGGGGWGGK", ".KGGGGGGK.", "..KKKKKK..")
+
+
+def build_inventory(p, P):
+    bags = p["inventory"]
+    W, pw, gap = 960, 304, 24
+    y0, pitch, n = 88, 50, max(len(b["items"]) for b in bags)
+    H = y0 + n * pitch + 14
+    d = Doc(W, H, "Inventory. " + " ".join(f'{b["title"].title()} ({b["subtitle"].lower()}): '
+                                           + ", ".join(i["name"].title() for i in b["items"]) + "." for b in bags))
+    icon_maps = {
+        "sword": (SWORD, {"K": P["ink"], "W": "#ffffff", "L": "#b8c4cf", "Y": P["gold"], "B": P["wood_dark"]}),
+        "shield": (SHIELD, {"K": P["ink"], "B": P["blue"], "Y": P["gold"], "W": "#ffffff"}),
+        "potion": (POTION, {"K": P["ink"], "B": P["wood"], "W": "#dff3ff", "G": P["green"]}),
+    }
+    steps = len(bags[0]["items"])
+    frames = "".join(f"{i * 100 / steps:.1f}%{{transform:translateY({i * pitch}px)}}" for i in range(steps))
+    period = steps * 1.1
+    d.css.append(f"@keyframes cur{{{frames}100%{{transform:translateY(0)}}}}"
+                 f".cur{{animation:cur {period:.1f}s steps(1,end) infinite}}")
+    for b_i, bag in enumerate(bags):
+        x = b_i * (pw + gap)
+        d.add(frame(x, 0, pw, H, P))
+        rows, cm = icon_maps[bag["icon"]]
+        d.add(f'<g class="bob" style="animation-duration:1.6s;animation-delay:-{b_i * .5:.1f}s">{sprite(rows, x + 22, 22, 3, cm)}</g>')
+        d.add(outlined(d, bag["title"], x + 68, 20, 3, P["title"], P["parchment"], o=1, drop=(3, 3), drop_fill=P["gold"]))
+        d.add(text(bag["subtitle"], x + 68, 50, 2, P["ink_dim"]))
+        d.add("".join(rect(xx, 74, 8, 4, P["ink_dim"], ' opacity=".35"') for xx in range(x + 20, x + pw - 24, 14)))
+        delay = f"animation-delay:-{b_i * period / 3:.2f}s"
+        # moving highlight row (drawn below the items) and the blinking cursor (drawn above)
+        hl = rect(x + 14, y0 - 4, pw - 28, pitch - 2, P["well"]) + rect(x + 14, y0 - 4, pw - 28, 2, P["ink_dim"], ' opacity=".25"')
+        d.add(f'<g class="cur" style="{delay}">{hl}</g>')
+        for i, item in enumerate(bag["items"]):
+            sy = y0 + i * pitch
+            sx = x + 40
+            d.add(f'<path d="{notched(sx, sy - 2, 50, 46)}" fill="{P["ink"]}"/>'
+                  f'<path d="{notched(sx + 3, sy + 1, 44, 40, 3)}" fill="{item["bg"]}"/>'
+                  + rect(sx + 6, sy + 1, 38, 3, "#ffffff", ' opacity=".35"')
+                  + rect(sx + 6, sy + 35, 38, 3, "#000000", ' opacity=".2"')
+                  + text(item["abbr"], sx + 25, sy + 14, 2, item.get("fg", "#ffffff"), "middle"))
+            d.add(text(item["name"], sx + 64, sy + 15, 2, P["ink"]))
+        tw_x, tw_y = x + 40 + 42, y0 + random.Random(bag["title"]).randrange(n) * pitch - 2
+        d.add(sparkle(tw_x, tw_y, 2, "#ffffff", 0.4 * b_i))
+        d.add(f'<g class="cur" style="{delay}"><g class="blink" style="animation-duration:.8s">'
+              f'{outlined(d, "►", x + 20, y0 + 14, 2, P["accent"], P["ink"], o=1)}</g></g>')
     return d.svg()
 
 
@@ -1532,6 +1606,7 @@ def main() -> None:
         "pixel-dialog.svg": build_dialog(profile, P),
         "status-card.svg": build_status(profile, P),
         "stats-card.svg": build_stats(profile, P),
+        "inventory.svg": build_inventory(profile, P),
         "skill-tree.svg": build_skill_tree(profile, P),
         "save-point.svg": build_save(P),
         "avatar.svg": build_avatar(P),
